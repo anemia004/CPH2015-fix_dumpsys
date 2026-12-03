@@ -14,6 +14,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Read module metadata
         id: meta
@@ -24,7 +26,7 @@ jobs:
           echo "id=$ID" >> "$GITHUB_OUTPUT"
           echo "version=$VER" >> "$GITHUB_OUTPUT"
           echo "zip=${ID}-${VER}.zip" >> "$GITHUB_OUTPUT"
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || [[ "$MSG" == :release* ]] \vert{}\vert{} [[ "$MSG" == :fix* ]]; then
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]] || [[ "$MSG" == :release* ]] || [[ "$MSG" == :fix* ]]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
           else
             echo "publish=false" >> "$GITHUB_OUTPUT"
@@ -32,13 +34,10 @@ jobs:
 
       - name: Package flashable ZIP
         run: |
-          zip -r9 "${{ steps.meta.outputs.zip }}" \
-            META-INF \
-            module.prop \
-            customize.sh \
-            post-fs-data.sh \
-            README.md \
-            LICENSE
+          FILES="META-INF module.prop customize.sh post-fs-data.sh"
+          [ -f README.md ] && FILES="$FILES README.md"
+          [ -f LICENSE ] && FILES="$FILES LICENSE"
+          zip -r9 "${{ steps.meta.outputs.zip }}" $FILES
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
@@ -51,6 +50,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.version }}
-          name: ${{ steps.meta.outputs.id }}${{ steps.meta.outputs.version }}
+          name: ${{ steps.meta.outputs.id }} ${{ steps.meta.outputs.version }}
           files: ${{ steps.meta.outputs.zip }}
           generate_release_notes: true
