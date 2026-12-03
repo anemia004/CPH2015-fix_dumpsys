@@ -22,13 +22,19 @@ When root boot scripts (such as Morphe or ReVanced root mount `service.sh`) run 
 
 ## Installation
 
-1. If you previously installed a manual `dumpsys` fix, remove it and reboot first so stock `/system/bin/dumpsys` is active.
-2. Download the latest `oem_root_dumpsys_fix-*.zip` from **Releases**.
-3. Flash in Magisk, KernelSU, or APatch and reboot.
-4. Verify as root:
+1. Download the latest `oem_root_dumpsys_fix-*.zip` from **Releases**.
+2. Flash in Magisk, KernelSU, or APatch and reboot.
+3. Verify as root:
    ```sh
    su -c "dumpsys -l | head -n 5"
    ```
+
+## Caveats & Notes
+
+- **OTA updates & custom ROMs:** Because the module overlays a patched copy of your current firmware's `dumpsys` binary, `post-fs-data.sh` automatically disables the module if `ro.build.fingerprint` changes after an OTA or ROM flash. Re-flash the ZIP (or remove the module if your new ROM doesn't have the restriction) and reboot.
+- **Dirty ROM flashes / manual fixes:** Always flash this module against an unmodified stock `/system/bin/dumpsys`. If you previously replaced `dumpsys` manually, restore the stock binary first so `dumpsys.stock` is backed up cleanly.
+- **Tier 2 fallback (`rutilsdaemon`):** On firmware builds where the ARM64 branch offset doesn't match Tier 1, the fallback replaces the `u:r:rutilsdaemon:s0` SELinux context string with your active root context (`u:r:magisk:s0`, `u:r:su:s0`, etc.), which revokes `dumpsys` access from the OEM `rutilsdaemon` service while keeping all user-facing and root module functions working normally.
+- **Systemless & reversible:** `/system/bin/dumpsys` on your system partition is never modified. Disabling or removing the module in your root manager restores stock behavior on the next reboot.
 
 ## License
 
