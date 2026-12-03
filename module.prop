@@ -1,0 +1,6 @@
+id=oem_root_dumpsys_fix
+name=OEM Root Dumpsys Fix
+version=v1.0
+versionCode=100
+author=anemia004
+description=Systemlessly patches stock OEM dumpsys at install time to allow uid 0 execution
